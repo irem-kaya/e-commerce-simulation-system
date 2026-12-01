@@ -17,18 +17,30 @@ const ProductDetail: React.FC = () => {
     const [error, setError] = useState<string | null>(null);
 
     useEffect(() => {
-        if (id) {
-            axios.get(`http://localhost:8080/api/products/${id}`)
-                .then(response => {
-                    setProduct(response.data);
-                    setLoading(false);
-                })
-                .catch(error => {
-                    console.error('Error fetching product details:', error);
-                    setError('Failed to load product details. Please try again later.');
-                    setLoading(false);
-                });
+        const rawId = Array.isArray(id) ? id[0] : id;
+
+        if (!rawId) {
+            return;
         }
+
+        if (!/^\d+$/.test(rawId)) {
+            setError('Invalid product id.');
+            setLoading(false);
+            return;
+        }
+
+        const safeId = encodeURIComponent(rawId);
+
+        axios.get(`http://localhost:8080/api/products/${safeId}`)
+            .then(response => {
+                setProduct(response.data);
+                setLoading(false);
+            })
+            .catch(error => {
+                console.error('Error fetching product details:', error);
+                setError('Failed to load product details. Please try again later.');
+                setLoading(false);
+            });
     }, [id]);
 
     if (loading) return <p>Loading...</p>;
